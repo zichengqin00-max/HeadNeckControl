@@ -1,6 +1,6 @@
 """HeadTool 8FT-test wire format, based on section 14 of the local guide.
 
-No serial I/O or automatic motion. CMD=1 payload field offsets remain unknown.
+No serial I/O or automatic motion. See board_feedback for CMD=1 decoding.
 """
 from dataclasses import dataclass
 import struct
@@ -69,7 +69,7 @@ def encode_motion(frame_id: int, commands) -> bytes:
 class ReplyParser:
     """Incrementally extract CRC-valid reply frames from arbitrary byte chunks.
 
-    Do not interpret raw CMD=1 fields until their offsets are confirmed.
+    The separate board_feedback module interprets CMD=1 fields.
     Reset on reconnect. A valid frame alone never authorizes movement.
     """
     def __init__(self):

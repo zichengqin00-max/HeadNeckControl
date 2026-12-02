@@ -1,13 +1,14 @@
 """Read-only board transport and offline TX preparation.
 
-The existing guide does not specify the CMD=1 payload layout or CMD=2
-request/ack byte layout. No live writes or automatic mode changes here.
+CMD=1 decoding is provided by board_feedback. No live writes or automatic
+mode changes here.
 Call from one owner thread; connect explicitly, never on import.
 """
 from dataclasses import dataclass
 import time
 
 from .board_protocol import ReplyParser, Frame, STATUS_CMD, encode_motion
+from .board_feedback import decode_status
 
 
 @dataclass(frozen=True)
@@ -29,6 +30,7 @@ class SerialTransport:
         self._serial = None
         self._parser = ReplyParser()
         self.last_status = None
+        self.board_status = None
         self.rx_count = 0
         self._next_id = 0
 
@@ -60,13 +62,14 @@ class SerialTransport:
         device, self._serial = self._serial, None
         self._parser.reset()
         self.last_status = None
+        self.board_status = None
         self.rx_count = 0
         self._next_id = 0
         if device is not None:
             device.close()
 
     def poll(self):
-        """Read at most 4096 bytes and return CRC-valid frames, not decoded status."""
+        """Read at most 4096 bytes and return CRC-valid frames and update decoded board_status."""
         if not self.connected:
             raise RuntimeError('serial port not connected')
         try:
@@ -81,6 +84,7 @@ class SerialTransport:
             self.rx_count += 1
             if frame.cmd == STATUS_CMD:
                 self.last_status = item
+                self.board_status = decode_status(frame)
             out.append(item)
         return out
 
