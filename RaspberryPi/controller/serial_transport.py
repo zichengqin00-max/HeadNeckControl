@@ -1,14 +1,13 @@
 """Read-only board transport and offline TX preparation.
 
-CMD=1 decoding is provided by board_feedback. No live writes or automatic
-mode changes here.
+CMD=1 decoding is provided by board_feedback. Only explicit read-only parameter queries may write; no motion or mode changes.
 Call from one owner thread; connect explicitly, never on import.
 """
 from dataclasses import dataclass
 import time
 
 from .board_protocol import ReplyParser, Frame, STATUS_CMD, encode_motion
-from .board_feedback import decode_status
+from .board_feedback import decode_status, encode_parameter_query, encode_flag_query
 
 
 @dataclass(frozen=True)
@@ -94,6 +93,22 @@ class SerialTransport:
             return False
         age = self._clock() - self.last_status.received_at
         return 0 <= age <= max_age
+
+    def send_read_query(self, *, channel=None):
+        """Send only CMD=2 parameter/flag reads. Session owns reply matching."""
+        if not self.connected:
+            raise RuntimeError('serial port not connected')
+        frame_id = self._next_id
+        data = (encode_flag_query(frame_id) if channel is None
+                else encode_parameter_query(frame_id, channel))
+        self._next_id = (frame_id + 1) & 0xffff
+        try:
+            if self._serial.write(data) != len(data):
+                raise OSError('short serial write')
+        except Exception:
+            self.close()
+            raise
+        return frame_id
 
     def prepare_motion(self, commands):
         """Build bytes for offline inspection; never writes to serial."""
