@@ -17,6 +17,7 @@ from controller.serial_servo_controller import load_mapping
 from controller.gui_preview import PreviewMotion
 from controller.gui_worker import BoardWorker
 from main_serial import animation_frames, decode_arkit_pose
+from controller.motion_sources import wave_pose
 
 ROOT = Path(__file__).resolve().parent
 
@@ -31,6 +32,7 @@ class Window(QMainWindow):
             tuple(Mapping(i+1,v,1,.1) for i,v in enumerate(neutral)))
         self.worker = None
         self.source = None
+        self.source_live = False
         self.sock = None
         self.setWindowTitle('HeadNeckControl · Ubuntu')
         self.resize(1100, 760)
@@ -59,7 +61,7 @@ class Window(QMainWindow):
         self.arm_btn=self.button('确认并使能实体',self.arm,lay)
         self.stop_btn=self.button('停止主机发送并断开（非急停）',self.disconnect,lay)
         self.exit_btn=self.button('正常退出模式并断开',lambda:self.disconnect(exit_mode=True),lay)
-        lay.addWidget(QLabel('实体仅允许经确认的 XYZ 目标；单舵机、动作及 ARKit 在本版仅预览。\n停止主机发送不保证舵机解除力矩，必须具备独立物理急停。'))
+        lay.addWidget(QLabel('实体仅允许经确认的 XYZ 目标及授权动作；独立舵机仍为预览。\n停止主机发送不保证舵机解除力矩，必须具备独立物理急停。'))
         lay.addStretch()
 
     def pick(self, field):
@@ -77,7 +79,7 @@ class Window(QMainWindow):
         self.continuous.toggled.connect(self.continuous_changed)
         self.send_btn=self.button('提交当前 XYZ 目标',self.submit_pose,lay)
         self.button('滑块归零（实体模式不自动发送，除非连续发送已开启）',self.zero,lay)
-        self.button('停止预览动作',self.stop_preview,lay)
+        self.button('停止动作（实体断开）',self.stop_action,lay)
         lay.addWidget(QLabel('XYZ 沿用上游坐标定义，实际俯仰/偏航/侧倾对应关系需确认。')); lay.addStretch()
 
     def servo_tab(self):
@@ -91,17 +93,19 @@ class Window(QMainWindow):
             self.positions.append(p); self.kps.append(kp); self.kds.append(kd)
             for j,w in enumerate((QLabel(f'S{i+1}'),p,kp,kd)): grid.addWidget(w,i+1,j)
         self.direct_btn=self.button('应用八路参数（仅离线预览）',self.direct,lay)
-        self.button('停止预览运动',self.stop_preview,lay); lay.addStretch()
+        self.button('停止预览运动（实体断开）',self.stop_action,lay); lay.addStretch()
 
     def action_tab(self):
-        lay=self.page('动作 / ARKit（离线）'); self.action=QComboBox(); self.action.addItems(['X 单轴','Y 单轴','Z 单轴','XYZ 复合']); lay.addWidget(self.action)
+        lay=self.page('动作 / ARKit'); self.action=QComboBox(); self.action.addItems(['X 单轴','Y 单轴','Z 单轴','XYZ 复合']); lay.addWidget(self.action)
         self.amp=QDoubleSpinBox(); self.amp.setRange(.1,10); self.amp.setValue(3); self.amp.setSuffix('° 振幅'); lay.addWidget(self.amp)
         self.period=QDoubleSpinBox(); self.period.setRange(2,20); self.period.setValue(5); self.period.setSuffix(' s 周期'); lay.addWidget(self.period)
-        self.wave_btn=self.button('预览周期动作（XYZ）',self.wave,lay)
-        self.anim_btn=self.button('预览原始 .anim 文件',self.anim,lay)
+        self.wave_btn=self.button('运行一周期动作（XYZ）',self.wave,lay)
+        self.anim_btn=self.button('运行原始 .anim 文件（单次）',self.anim,lay)
         self.bind=QLineEdit('127.0.0.1'); lay.addWidget(self.bind)
-        self.arkit_btn=self.button('监听 ARKit UDP 9003（预览）',self.arkit,lay)
-        self.button('停止动作 / UDP',self.stop_preview,lay); lay.addStretch()
+        self.peer=QLineEdit(); self.peer.setPlaceholderText('实体 ARKit 必填：可信发送设备 IPv4'); lay.addWidget(self.peer)
+        self.arkit_btn=self.button('监听 ARKit UDP 9003',self.arkit,lay)
+        lay.addWidget(QLabel('每次实体动作均需确认；结束或数据超时将停止主机发送并断开，非物理急停。'))
+        self.button('停止动作 / UDP（实体断开）',self.stop_action,lay); lay.addStretch()
 
     def feedback_tab(self):
         lay=self.page('实时反馈 / 通信'); self.table=QTableWidget(8,8); self.table.setHorizontalHeaderLabels(['通道','预览Pos°','实体目标°','实际Pos°','速度°/s','负载','温度','错误码']); self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
@@ -117,22 +121,36 @@ class Window(QMainWindow):
         if self.active_worker(): raise RuntimeError('请先断开实体会话，再启动离线动作')
     def stop_preview(self):
         self.source=None
+        self.source_live=False
         if self.sock: self.sock.close(); self.sock=None
         self.preview.stop()
+    def stop_action(self):
+        self.stop_preview()
+        if self.active_worker(): self.disconnect()
+    def authorize_action(self):
+        if not self.active_worker(): return False
+        if self.worker.snapshot()[0]!='armed': raise RuntimeError('实体未使能')
+        if self.source: raise RuntimeError('已有动作，先停止并重新使能')
+        if QMessageBox.question(self,'实体动作确认','确认当前动作的组合轨迹、负载和物理急停均已核实？动作结束时将停止主机发送并断开（非急停）。',QMessageBox.StandardButton.Yes|QMessageBox.StandardButton.No,QMessageBox.StandardButton.No)!=QMessageBox.StandardButton.Yes:
+            raise RuntimeError('取消实体动作')
+        self.continuous.setChecked(False)
+        return True
     def pose_changed(self):
         if len(self.axes)!=3: return
         try:
             if self.active_worker():
-                if self.continuous.isChecked() and self.worker.snapshot()[0]=='armed': self.worker.set_pose(self.pose())
+                if not self.source and self.continuous.isChecked() and self.worker.snapshot()[0]=='armed': self.worker.set_pose(self.pose())
             else:
                 self.stop_preview(); self.preview.set_pose(self.pose(),*self.gains())
         except Exception as exc: self.error(exc)
     def continuous_changed(self, enabled):
-        if enabled and (not self.active_worker() or self.worker.snapshot()[0]!='armed'):
+        if enabled and (self.source or not self.active_worker() or self.worker.snapshot()[0]!='armed'):
             self.continuous.setChecked(False)
     def submit_pose(self):
         try:
-            if self.active_worker(): self.worker.set_pose(self.pose())
+            if self.active_worker():
+                if self.source: raise RuntimeError('自动动作期间禁止手动姿态覆盖')
+                self.worker.set_pose(self.pose())
             else: self.stop_preview(); self.preview.set_pose(self.pose(),*self.gains())
         except Exception as exc: self.error(exc)
     def zero(self):
@@ -144,17 +162,24 @@ class Window(QMainWindow):
         try: self.require_preview(); self.stop_preview(); self.preview.set_positions([p.value() for p in self.positions],*self.gains())
         except Exception as exc: self.error(exc)
     def wave(self):
-        try: self.require_preview(); self.stop_preview(); self.source=('wave',time.monotonic(),self.action.currentIndex(),self.amp.value(),self.period.value())
+        try:
+            live=self.authorize_action(); self.stop_preview(); self.source=('wave',time.monotonic(),self.action.currentIndex(),self.amp.value(),self.period.value()); self.source_live=live
         except Exception as exc: self.error(exc)
     def anim(self):
         try:
-            self.require_preview(); path,_=QFileDialog.getOpenFileName(self,'动画',str(ROOT/'anim_data'),'Animation (*.anim)')
-            if path: self.stop_preview(); self.source=('anim',time.monotonic(),iter(animation_frames(path)),0)
+            path,_=QFileDialog.getOpenFileName(self,'动画',str(ROOT/'anim_data'),'Animation (*.anim)')
+            if path:
+                live=self.authorize_action(); self.stop_preview(); self.source=('anim',time.monotonic(),iter(animation_frames(path)),0); self.source_live=live
         except Exception as exc: self.error(exc)
     def arkit(self):
         try:
-            self.require_preview(); self.stop_preview(); self.sock=socket.socket(socket.AF_INET,socket.SOCK_DGRAM); self.sock.setblocking(False); self.sock.bind((self.bind.text().strip(),9003)); self.source=('arkit',time.monotonic())
-        except Exception as exc: self.stop_preview(); self.error(exc)
+            live=self.authorize_action(); peer=self.peer.text().strip()
+            if live:
+                socket.inet_pton(socket.AF_INET,peer)
+                if peer=='0.0.0.0': raise ValueError('需要明确的发送端地址')
+            self.stop_preview(); self.sock=socket.socket(socket.AF_INET,socket.SOCK_DGRAM); self.sock.setblocking(False); self.sock.bind((self.bind.text().strip(),9003)); self.source=('arkit',time.monotonic(),peer if live else None); self.source_live=live
+        except Exception as exc:
+            self.stop_action(); self.error(exc)
     def connect_board(self, live):
         try:
             if self.active_worker(): raise RuntimeError('已有串口会话')
@@ -172,36 +197,53 @@ class Window(QMainWindow):
             except Exception as exc: self.error(exc)
     def disconnect(self, checked=False, *, exit_mode=False):
         self.continuous.setChecked(False)
+        self.stop_preview()
         if self.active_worker(): self.worker.stop(exit_mode=exit_mode)
     def advance_source(self):
         if not self.source: return
         kind,*args=self.source; now=time.monotonic(); pose=None
         if kind=='wave':
-            start,axis,amp,period=args; t=(now-start)*2*math.pi/period
-            pose=tuple(amp*math.sin(t+(i*2 if axis==3 else 0)) if axis in (i,3) else 0 for i in range(3))
+            start,axis,amp,period=args
+            if now-start>=period: raise StopIteration
+            pose=wave_pose(now-start,axis,amp,period)
         elif kind=='anim':
             start,frames,index=args
             # Bound catch-up; stop instead of accumulating a backlog.
             due=int((now-start)*30)+1-index
-            if due>120: raise RuntimeError('动画预览延迟过大')
+            if due>(3 if self.source_live else 120): raise RuntimeError('动画延迟过大')
             for _ in range(max(0,due)): pose=next(frames); index+=1
             self.source=('anim',start,frames,index)
         elif kind=='arkit':
-            last=args[0]
+            last,peer=args
             for _ in range(128):
-                try: packet=self.sock.recv(2048)
+                try: packet,addr=self.sock.recvfrom(2048)
                 except BlockingIOError: break
+                if peer is not None and addr[0]!=peer: continue
                 try: pose=decode_arkit_pose(packet); last=now
                 except ValueError: continue
-            self.source=('arkit',last)
-            if now-last>.5: self.preview.stop()
-        if pose is not None: self.preview.set_pose(pose,*self.gains())
+            self.source=('arkit',last,peer)
+            if now-last>.5:
+                if self.source_live: raise RuntimeError('ARKit 信号超时')
+                self.preview.stop()
+        if pose is not None:
+            if self.source_live:
+                if not self.active_worker() or self.worker.snapshot()[0]!='armed': raise RuntimeError('实体会话已失效')
+                self.worker.set_pose(pose)
+            else: self.preview.set_pose(pose,*self.gains())
     def tick(self):
         try:
-            if not self.active_worker(): self.advance_source()
+            if self.source_live and (not self.active_worker() or self.worker.snapshot()[0]!='armed'):
+                raise RuntimeError('实体会话已停止')
+            if self.source: self.advance_source()
             current,frame=self.preview.tick()
-        except StopIteration: self.stop_preview(); return
-        except Exception as exc: self.stop_preview(); self.error(exc); return
+        except StopIteration:
+            if self.source_live: self.stop_action()
+            else: self.stop_preview()
+            return
+        except Exception as exc:
+            if self.source_live: self.stop_action()
+            else: self.stop_preview()
+            self.error(exc); return
         state,status,live_current,err=('idle',None,None,None)
         if self.worker:
             self.worker.pulse(); state,status,live_current,err=self.worker.snapshot()
@@ -209,8 +251,9 @@ class Window(QMainWindow):
         self.monitor_btn.setEnabled(not active); self.init_btn.setEnabled(not active); self.arm_btn.setEnabled(state=='initialized' and active)
         self.stop_btn.setEnabled(active); self.exit_btn.setEnabled(active and state=='armed'); self.continuous.setEnabled(armed)
         if not armed: self.continuous.setChecked(False)
-        for b in (self.direct_btn,self.wave_btn,self.anim_btn,self.arkit_btn): b.setEnabled(not active)
-        self.send_btn.setEnabled(not active or armed)
+        self.direct_btn.setEnabled(not active)
+        for b in (self.wave_btn,self.anim_btn,self.arkit_btn): b.setEnabled(not self.source and (not active or armed))
+        self.send_btn.setEnabled(not active or (armed and not self.source))
         self.banner.setText(f'实体会话：{state} · {"实体增益来自配置" if armed else "未使能运动"}' if active else f'离线预览 · {state} · 不发送实体指令')
         self.info.setText(f'{state} | ready={status.ready if status else "--"} | device time={status.device_time_us if status else "--"} | {err or ""}')
         self.hex.setPlainText(frame.hex(' '))

@@ -9,6 +9,7 @@ from .board_session import BoardSession
 from .board_feedback import SUBCOMMAND_CMD, decode_mode_ack
 from .servo_adapter import Axis, build_commands, convert_old_angles, effective_limits, load_local_limits
 from .serial_servo_controller import load_mapping
+from .motion_sources import validate_pose
 
 
 def positive(value, name, maximum=None):
@@ -37,6 +38,7 @@ class LiveMotion:
         self.kp, self.kd = tuple(profile['kp']), tuple(profile['kd'])
         self.radius = positive(profile['max_neutral_offset_deg'], 'neutral offset')
         self.pose_bounds = tuple(tuple(pair) for pair in profile['xyz_bounds_deg'])
+        self.profile = dict(profile)
         if len(self.pose_bounds) != 3 or any(len(p) != 2 or not all(math.isfinite(v) for v in p) or not p[0] <= 0 <= p[1] or p[0] >= p[1] for p in self.pose_bounds):
             raise ValueError('invalid confirmed XYZ bounds')
         build_commands(tuple(a.zero for a in self.local), self.local, self.kp, self.kd)
@@ -144,8 +146,7 @@ class LiveMotion:
         try:
             if len(pose) != 3 or any(not math.isfinite(v) or not a <= v <= b for v,(a,b) in zip(pose,self.pose_bounds)):
                 raise ValueError('pose outside confirmed workspace')
-            self.target = convert_old_angles(mapper.map(list(pose)), self.mapping, self.limits)
-            build_commands(self.target, self.limits, self.kp, self.kd)
+            self.target = validate_pose(pose, mapper, self.mapping, self.limits, self.profile)
         except Exception as exc:
             self._fail(exc)
             raise

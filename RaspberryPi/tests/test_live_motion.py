@@ -66,6 +66,7 @@ class FakeBoard:
 
 
 class Mapper:
+    neck_angle_minmax = [-30,30,-30,30,-25,25]
     def map(self,pose):
         return [90+pose[0]]*8
 

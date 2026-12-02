@@ -38,3 +38,5 @@ XYZ is the original coordinate system, not a confirmed anatomical axis mapping.
 The existing mapping, workspace, gains, and load limits must be independently
 confirmed for this specific assembled tendon mechanism. Do not mark a template
 confirmed merely to bypass checks. Software tests are not hardware validation.
+
+For stages 8–10 combined, see [FINAL_INTEGRATION.md](FINAL_INTEGRATION.md); it supersedes the stage-7 automatic-source restrictions.
