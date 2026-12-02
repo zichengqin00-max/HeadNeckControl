@@ -1,0 +1,12 @@
+{
+  "mapping_and_workspace_confirmed": false,
+  "speed_deg_s": 2,
+  "feedback_timeout_s": 0.5,
+  "tracking_error_deg": null,
+  "max_abs_load": null,
+  "max_temperature": null,
+  "max_neutral_offset_deg": null,
+  "xyz_bounds_deg": [[null, null], [null, null], [null, null]],
+  "kp": [32, 32, 32, 32, 32, 32, 32, 32],
+  "kd": [32, 32, 32, 32, 32, 32, 32, 32]
+}

@@ -1,13 +1,13 @@
-"""Read-only board transport and offline TX preparation.
+"""Board transport and offline TX preparation.
 
-CMD=1 decoding is provided by board_feedback. Only explicit read-only parameter queries may write; no motion or mode changes.
+CMD=1 decoding is provided by board_feedback. LiveMotion owns explicit mode and motion writes; callers must enforce safety.
 Call from one owner thread; connect explicitly, never on import.
 """
 from dataclasses import dataclass
 import time
 
 from .board_protocol import ReplyParser, Frame, STATUS_CMD, encode_motion
-from .board_feedback import decode_status, encode_parameter_query, encode_flag_query
+from .board_feedback import decode_status, encode_parameter_query, encode_flag_query, encode_mode_request
 
 
 @dataclass(frozen=True)
@@ -109,6 +109,26 @@ class SerialTransport:
             self.close()
             raise
         return frame_id
+
+    def _write_frame(self, data):
+        if not self.connected:
+            raise RuntimeError('serial port not connected')
+        try:
+            if self._serial.write(data) != len(data):
+                raise OSError('short serial write')
+        except Exception:
+            self.close()
+            raise
+
+    def send_mode_request(self, enabled):
+        """Low-level explicit mode request; LiveMotion waits for acknowledgement."""
+        data = encode_mode_request(self._next_id, enabled)
+        self._next_id = (self._next_id + 1) & 0xffff
+        self._write_frame(data)
+
+    def send_motion(self, commands):
+        """Low-level wire operation. Use LiveMotion for feedback supervision."""
+        self._write_frame(self.prepare_motion(commands))
 
     def prepare_motion(self, commands):
         """Build bytes for offline inspection; never writes to serial."""
