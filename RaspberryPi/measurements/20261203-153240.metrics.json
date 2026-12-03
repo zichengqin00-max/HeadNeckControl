@@ -1,0 +1,52 @@
+{
+  "alignment": "host RX time, last completed TX (USB latency included)",
+  "tx_hz": 499.89924764997113,
+  "tx_gap_p99_ms": 2.1079214941710234,
+  "max_tx_queue_bytes": 0,
+  "rx_samples_analyzed": 4051,
+  "axes": {
+    "yaw": {
+      "mae_deg": 1.8961149588985207,
+      "rmse_deg": 2.3489067201662777,
+      "max_abs_deg": 7.031685727228762,
+      "amplitude_error_deg": -3.6202892882222306,
+      "phase_lag_deg": -146.3785054046478,
+      "phase_equivalent_delay_s": -1.62642783782942,
+      "cross_axis_amplitude_deg": {
+        "pitch": 0.3517403321223176,
+        "roll": 0.43239868131642945
+      },
+      "steady_error_deg": -2.6717274573367327,
+      "half_target_delay_s": null
+    },
+    "pitch": {
+      "mae_deg": 2.0808553781552614,
+      "rmse_deg": 2.4756497334629226,
+      "max_abs_deg": 6.055218482630806,
+      "amplitude_error_deg": -2.9233459385599376,
+      "phase_lag_deg": -166.8803334293645,
+      "phase_equivalent_delay_s": -1.8542259269929389,
+      "cross_axis_amplitude_deg": {
+        "yaw": 1.3632475971612419,
+        "roll": 1.3323875665317464
+      },
+      "steady_error_deg": -3.4564857902219437,
+      "half_target_delay_s": null
+    },
+    "roll": {
+      "mae_deg": 2.3852568325933516,
+      "rmse_deg": 2.846451582080529,
+      "max_abs_deg": 6.970398563367951,
+      "amplitude_error_deg": -3.6641279621565026,
+      "phase_lag_deg": 12.871051913452375,
+      "phase_equivalent_delay_s": 0.1430116879272486,
+      "cross_axis_amplitude_deg": {
+        "yaw": 2.1049568973748594,
+        "pitch": 1.5659940698092722
+      },
+      "steady_error_deg": -0.3332547748748038,
+      "half_target_delay_s": null
+    }
+  },
+  "observed_feedback_hz": 100.00346579418334
+}

@@ -21,6 +21,7 @@ class SerialTransport:
                  timeout=0.02, serial_factory=None, clock=time.monotonic):
         if timeout <= 0 or timeout > 0.1:
             raise ValueError('timeout must be in (0, 0.1] seconds')
+        self.status_listener = None
         self.port = port
         self.baudrate = baudrate
         self.timeout = timeout
@@ -40,6 +41,10 @@ class SerialTransport:
     @property
     def rejected_frames(self):
         return self._parser.rejected
+
+    @property
+    def out_waiting(self):
+        return self._serial.out_waiting
 
     def connect(self):
         if self.connected:
@@ -67,12 +72,15 @@ class SerialTransport:
         if device is not None:
             device.close()
 
-    def poll(self):
+    def poll(self, *, wait=True):
         """Read at most 4096 bytes and return CRC-valid frames and update decoded board_status."""
         if not self.connected:
             raise RuntimeError('serial port not connected')
         try:
-            size = min(4096, max(1, self._serial.in_waiting))
+            available = self._serial.in_waiting
+            if not wait and not available:
+                return []
+            size = min(4096, max(1, available))
             data = self._serial.read(size)
         except Exception:
             self.close()
@@ -84,6 +92,8 @@ class SerialTransport:
             if frame.cmd == STATUS_CMD:
                 self.last_status = item
                 self.board_status = decode_status(frame)
+                if self.status_listener is not None:
+                    self.status_listener(item.received_at, self.board_status)
             out.append(item)
         return out
 

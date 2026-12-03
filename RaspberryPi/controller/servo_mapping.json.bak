@@ -1,0 +1,50 @@
+{
+  "S1": {
+    "source_channel": null,
+    "old_zero": null,
+    "direction": null,
+    "scale": null
+  },
+  "S2": {
+    "source_channel": null,
+    "old_zero": null,
+    "direction": null,
+    "scale": null
+  },
+  "S3": {
+    "source_channel": null,
+    "old_zero": null,
+    "direction": null,
+    "scale": null
+  },
+  "S4": {
+    "source_channel": null,
+    "old_zero": null,
+    "direction": null,
+    "scale": null
+  },
+  "S5": {
+    "source_channel": null,
+    "old_zero": null,
+    "direction": null,
+    "scale": null
+  },
+  "S6": {
+    "source_channel": null,
+    "old_zero": null,
+    "direction": null,
+    "scale": null
+  },
+  "S7": {
+    "source_channel": null,
+    "old_zero": null,
+    "direction": null,
+    "scale": null
+  },
+  "S8": {
+    "source_channel": null,
+    "old_zero": null,
+    "direction": null,
+    "scale": null
+  }
+}

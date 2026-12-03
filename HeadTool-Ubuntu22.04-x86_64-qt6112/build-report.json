@@ -1,0 +1,649 @@
+{
+  "fix": "Pin PySide6-Essentials and shiboken6 to 6.11.2 for Python 3.10; replace 6.12.0 with confirmed None refcount corruption.",
+  "sources_identical_to_original_release": {
+    "HeadTool_v2.py": "5ab366e6435ead17bebdd8b5ef4f727f18c62886b381bd538e365ac55e6eccc5",
+    "head_ota.py": "bc2c7234b8dac56ea3f7717ea58f97c7fcaddbc57ef2174143e4ec941e2ee1ec",
+    "make_ota.py": "ca47c82c7a74be4cb8879fe1d62718ef69b5622fcf50d7b56dc12e4a88484159"
+  },
+  "binary_sha256": "2eccb3f3b56d50f30e02de85187dc519371fa1504fdae271d9f5ee5973307319",
+  "stress": {
+    "python": "3.10.12",
+    "PySide6": "6.11.2",
+    "shiboken6": "6.11.2",
+    "label_updates": 100000,
+    "none_refcount_before": 5836,
+    "none_refcount_after": 5836,
+    "feedback_refreshes": 10000,
+    "simulated_control_frames": 10199
+  },
+  "runtime_check": {
+    "runtime_seconds": 30,
+    "passed": true
+  },
+  "compatibility": {
+    "runtime": "glibc 2.35",
+    "architecture": "x86_64",
+    "libraries_checked": 152,
+    "max_glibc": "2.35",
+    "libraries": [
+      {
+        "file": "PySide6/Qt/lib/libQt6Core.so.6",
+        "glibc": "2.34"
+      },
+      {
+        "file": "PySide6/Qt/lib/libQt6DBus.so.6",
+        "glibc": "2.14"
+      },
+      {
+        "file": "PySide6/Qt/lib/libQt6EglFSDeviceIntegration.so.6",
+        "glibc": "2.14"
+      },
+      {
+        "file": "PySide6/Qt/lib/libQt6EglFsKmsSupport.so.6",
+        "glibc": "2.14"
+      },
+      {
+        "file": "PySide6/Qt/lib/libQt6Gui.so.6",
+        "glibc": "2.34"
+      },
+      {
+        "file": "PySide6/Qt/lib/libQt6Network.so.6",
+        "glibc": "2.34"
+      },
+      {
+        "file": "PySide6/Qt/lib/libQt6OpenGL.so.6",
+        "glibc": "2.29"
+      },
+      {
+        "file": "PySide6/Qt/lib/libQt6Svg.so.6",
+        "glibc": "2.14"
+      },
+      {
+        "file": "PySide6/Qt/lib/libQt6WaylandClient.so.6",
+        "glibc": "2.14"
+      },
+      {
+        "file": "PySide6/Qt/lib/libQt6Widgets.so.6",
+        "glibc": "2.29"
+      },
+      {
+        "file": "PySide6/Qt/lib/libQt6WlShellIntegration.so.6",
+        "glibc": "2.4"
+      },
+      {
+        "file": "PySide6/Qt/lib/libQt6XcbQpa.so.6",
+        "glibc": "2.14"
+      },
+      {
+        "file": "PySide6/Qt/lib/libicudata.so.73",
+        "glibc": null
+      },
+      {
+        "file": "PySide6/Qt/lib/libicui18n.so.73",
+        "glibc": "2.14"
+      },
+      {
+        "file": "PySide6/Qt/lib/libicuuc.so.73",
+        "glibc": "2.27"
+      },
+      {
+        "file": "PySide6/Qt/plugins/egldeviceintegrations/libqeglfs-emu-integration.so",
+        "glibc": "2.4"
+      },
+      {
+        "file": "PySide6/Qt/plugins/egldeviceintegrations/libqeglfs-kms-egldevice-integration.so",
+        "glibc": "2.14"
+      },
+      {
+        "file": "PySide6/Qt/plugins/egldeviceintegrations/libqeglfs-x11-integration.so",
+        "glibc": "2.4"
+      },
+      {
+        "file": "PySide6/Qt/plugins/generic/libqevdevkeyboardplugin.so",
+        "glibc": "2.14"
+      },
+      {
+        "file": "PySide6/Qt/plugins/generic/libqevdevmouseplugin.so",
+        "glibc": "2.14"
+      },
+      {
+        "file": "PySide6/Qt/plugins/generic/libqevdevtabletplugin.so",
+        "glibc": "2.14"
+      },
+      {
+        "file": "PySide6/Qt/plugins/generic/libqevdevtouchplugin.so",
+        "glibc": "2.14"
+      },
+      {
+        "file": "PySide6/Qt/plugins/generic/libqtuiotouchplugin.so",
+        "glibc": "2.4"
+      },
+      {
+        "file": "PySide6/Qt/plugins/iconengines/libqsvgicon.so",
+        "glibc": "2.4"
+      },
+      {
+        "file": "PySide6/Qt/plugins/imageformats/libqgif.so",
+        "glibc": "2.14"
+      },
+      {
+        "file": "PySide6/Qt/plugins/imageformats/libqicns.so",
+        "glibc": "2.14"
+      },
+      {
+        "file": "PySide6/Qt/plugins/imageformats/libqico.so",
+        "glibc": "2.4"
+      },
+      {
+        "file": "PySide6/Qt/plugins/imageformats/libqjpeg.so",
+        "glibc": "2.14"
+      },
+      {
+        "file": "PySide6/Qt/plugins/imageformats/libqsvg.so",
+        "glibc": "2.4"
+      },
+      {
+        "file": "PySide6/Qt/plugins/imageformats/libqtga.so",
+        "glibc": "2.4"
+      },
+      {
+        "file": "PySide6/Qt/plugins/imageformats/libqtiff.so",
+        "glibc": "2.33"
+      },
+      {
+        "file": "PySide6/Qt/plugins/imageformats/libqwbmp.so",
+        "glibc": "2.4"
+      },
+      {
+        "file": "PySide6/Qt/plugins/imageformats/libqwebp.so",
+        "glibc": "2.29"
+      },
+      {
+        "file": "PySide6/Qt/plugins/networkinformation/libqconnman.so",
+        "glibc": "2.4"
+      },
+      {
+        "file": "PySide6/Qt/plugins/networkinformation/libqglib.so",
+        "glibc": "2.2.5"
+      },
+      {
+        "file": "PySide6/Qt/plugins/networkinformation/libqnetworkmanager.so",
+        "glibc": "2.4"
+      },
+      {
+        "file": "PySide6/Qt/plugins/platforminputcontexts/libcomposeplatforminputcontextplugin.so",
+        "glibc": "2.4"
+      },
+      {
+        "file": "PySide6/Qt/plugins/platforminputcontexts/libibusplatforminputcontextplugin.so",
+        "glibc": "2.14"
+      },
+      {
+        "file": "PySide6/Qt/plugins/platforms/libqeglfs.so",
+        "glibc": "2.2.5"
+      },
+      {
+        "file": "PySide6/Qt/plugins/platforms/libqlinuxfb.so",
+        "glibc": "2.14"
+      },
+      {
+        "file": "PySide6/Qt/plugins/platforms/libqminimal.so",
+        "glibc": "2.4"
+      },
+      {
+        "file": "PySide6/Qt/plugins/platforms/libqminimalegl.so",
+        "glibc": "2.4"
+      },
+      {
+        "file": "PySide6/Qt/plugins/platforms/libqoffscreen.so",
+        "glibc": "2.14"
+      },
+      {
+        "file": "PySide6/Qt/plugins/platforms/libqvkkhrdisplay.so",
+        "glibc": "2.14"
+      },
+      {
+        "file": "PySide6/Qt/plugins/platforms/libqvnc.so",
+        "glibc": "2.14"
+      },
+      {
+        "file": "PySide6/Qt/plugins/platforms/libqwayland.so",
+        "glibc": "2.2.5"
+      },
+      {
+        "file": "PySide6/Qt/plugins/platforms/libqxcb.so",
+        "glibc": "2.2.5"
+      },
+      {
+        "file": "PySide6/Qt/plugins/platformthemes/libqgtk3.so",
+        "glibc": "2.14"
+      },
+      {
+        "file": "PySide6/Qt/plugins/platformthemes/libqxdgdesktopportal.so",
+        "glibc": "2.4"
+      },
+      {
+        "file": "PySide6/Qt/plugins/tls/libqcertonlybackend.so",
+        "glibc": "2.14"
+      },
+      {
+        "file": "PySide6/Qt/plugins/tls/libqopensslbackend.so",
+        "glibc": "2.32"
+      },
+      {
+        "file": "PySide6/Qt/plugins/wayland-decoration-client/libadwaita.so",
+        "glibc": "2.14"
+      },
+      {
+        "file": "PySide6/Qt/plugins/wayland-decoration-client/libbradient.so",
+        "glibc": "2.4"
+      },
+      {
+        "file": "PySide6/Qt/plugins/wayland-graphics-integration-client/libdmabuf-server.so",
+        "glibc": "2.4"
+      },
+      {
+        "file": "PySide6/Qt/plugins/wayland-graphics-integration-client/libdrm-egl-server.so",
+        "glibc": "2.4"
+      },
+      {
+        "file": "PySide6/Qt/plugins/wayland-graphics-integration-client/libqt-plugin-wayland-egl.so",
+        "glibc": "2.14"
+      },
+      {
+        "file": "PySide6/Qt/plugins/wayland-graphics-integration-client/libshm-emulation-server.so",
+        "glibc": "2.4"
+      },
+      {
+        "file": "PySide6/Qt/plugins/wayland-graphics-integration-client/libvulkan-server.so",
+        "glibc": "2.14"
+      },
+      {
+        "file": "PySide6/Qt/plugins/wayland-shell-integration/libfullscreen-shell-v1.so",
+        "glibc": "2.4"
+      },
+      {
+        "file": "PySide6/Qt/plugins/wayland-shell-integration/libivi-shell.so",
+        "glibc": "2.4"
+      },
+      {
+        "file": "PySide6/Qt/plugins/wayland-shell-integration/libqt-shell.so",
+        "glibc": "2.4"
+      },
+      {
+        "file": "PySide6/Qt/plugins/wayland-shell-integration/libwl-shell-plugin.so",
+        "glibc": "2.2.5"
+      },
+      {
+        "file": "PySide6/Qt/plugins/wayland-shell-integration/libxdg-shell.so",
+        "glibc": "2.14"
+      },
+      {
+        "file": "PySide6/Qt/plugins/xcbglintegrations/libqxcb-egl-integration.so",
+        "glibc": "2.4"
+      },
+      {
+        "file": "PySide6/Qt/plugins/xcbglintegrations/libqxcb-glx-integration.so",
+        "glibc": "2.14"
+      },
+      {
+        "file": "PySide6/QtCore.abi3.so",
+        "glibc": "2.34"
+      },
+      {
+        "file": "PySide6/QtDBus.abi3.so",
+        "glibc": "2.2.5"
+      },
+      {
+        "file": "PySide6/QtGui.abi3.so",
+        "glibc": "2.2.5"
+      },
+      {
+        "file": "PySide6/QtNetwork.abi3.so",
+        "glibc": "2.2.5"
+      },
+      {
+        "file": "PySide6/QtWidgets.abi3.so",
+        "glibc": "2.2.5"
+      },
+      {
+        "file": "PySide6/libpyside6.abi3.so.6.11",
+        "glibc": "2.32"
+      },
+      {
+        "file": "libX11-xcb.so.1",
+        "glibc": null
+      },
+      {
+        "file": "libX11.so.6",
+        "glibc": "2.34"
+      },
+      {
+        "file": "libXau.so.6",
+        "glibc": "2.33"
+      },
+      {
+        "file": "libXdmcp.so.6",
+        "glibc": "2.4"
+      },
+      {
+        "file": "libblkid.so.1",
+        "glibc": "2.33"
+      },
+      {
+        "file": "libbrotlicommon.so.1",
+        "glibc": "2.2.5"
+      },
+      {
+        "file": "libbrotlidec.so.1",
+        "glibc": "2.14"
+      },
+      {
+        "file": "libbsd.so.0",
+        "glibc": "2.33"
+      },
+      {
+        "file": "libbz2.so.1.0",
+        "glibc": "2.4"
+      },
+      {
+        "file": "libcap.so.2",
+        "glibc": "2.33"
+      },
+      {
+        "file": "libcom_err.so.2",
+        "glibc": "2.17"
+      },
+      {
+        "file": "libcrypto.so.3",
+        "glibc": "2.34"
+      },
+      {
+        "file": "libdbus-1.so.3",
+        "glibc": "2.34"
+      },
+      {
+        "file": "libexpat.so.1",
+        "glibc": "2.25"
+      },
+      {
+        "file": "libffi.so.8",
+        "glibc": "2.27"
+      },
+      {
+        "file": "libfontconfig.so.1",
+        "glibc": "2.33"
+      },
+      {
+        "file": "libfreetype.so.6",
+        "glibc": "2.33"
+      },
+      {
+        "file": "libgcc_s.so.1",
+        "glibc": "2.35"
+      },
+      {
+        "file": "libgcrypt.so.20",
+        "glibc": "2.33"
+      },
+      {
+        "file": "libgio-2.0.so.0",
+        "glibc": "2.34"
+      },
+      {
+        "file": "libglib-2.0.so.0",
+        "glibc": "2.34"
+      },
+      {
+        "file": "libgmodule-2.0.so.0",
+        "glibc": "2.34"
+      },
+      {
+        "file": "libgobject-2.0.so.0",
+        "glibc": "2.14"
+      },
+      {
+        "file": "libgpg-error.so.0",
+        "glibc": "2.34"
+      },
+      {
+        "file": "libgssapi_krb5.so.2",
+        "glibc": "2.33"
+      },
+      {
+        "file": "libgthread-2.0.so.0",
+        "glibc": "2.2.5"
+      },
+      {
+        "file": "libk5crypto.so.3",
+        "glibc": "2.33"
+      },
+      {
+        "file": "libkeyutils.so.1",
+        "glibc": "2.14"
+      },
+      {
+        "file": "libkrb5.so.3",
+        "glibc": "2.34"
+      },
+      {
+        "file": "libkrb5support.so.0",
+        "glibc": "2.34"
+      },
+      {
+        "file": "liblz4.so.1",
+        "glibc": "2.14"
+      },
+      {
+        "file": "liblzma.so.5",
+        "glibc": "2.34"
+      },
+      {
+        "file": "libmd.so.0",
+        "glibc": "2.33"
+      },
+      {
+        "file": "libmount.so.1",
+        "glibc": "2.34"
+      },
+      {
+        "file": "libmpdec.so.3",
+        "glibc": "2.14"
+      },
+      {
+        "file": "libpcre.so.3",
+        "glibc": "2.14"
+      },
+      {
+        "file": "libpcre2-8.so.0",
+        "glibc": "2.14"
+      },
+      {
+        "file": "libpng16.so.16",
+        "glibc": "2.29"
+      },
+      {
+        "file": "libpython3.10.so.1.0",
+        "glibc": "2.35"
+      },
+      {
+        "file": "libselinux.so.1",
+        "glibc": "2.34"
+      },
+      {
+        "file": "libssl.so.3",
+        "glibc": "2.14"
+      },
+      {
+        "file": "libstdc++.so.6",
+        "glibc": "2.34"
+      },
+      {
+        "file": "libsystemd.so.0",
+        "glibc": "2.34"
+      },
+      {
+        "file": "libuuid.so.1",
+        "glibc": "2.25"
+      },
+      {
+        "file": "libxcb-cursor.so.0",
+        "glibc": "2.8"
+      },
+      {
+        "file": "libxcb-glx.so.0",
+        "glibc": "2.4"
+      },
+      {
+        "file": "libxcb-icccm.so.4",
+        "glibc": "2.2.5"
+      },
+      {
+        "file": "libxcb-image.so.0",
+        "glibc": "2.14"
+      },
+      {
+        "file": "libxcb-keysyms.so.1",
+        "glibc": "2.2.5"
+      },
+      {
+        "file": "libxcb-randr.so.0",
+        "glibc": "2.4"
+      },
+      {
+        "file": "libxcb-render-util.so.0",
+        "glibc": "2.4"
+      },
+      {
+        "file": "libxcb-render.so.0",
+        "glibc": "2.14"
+      },
+      {
+        "file": "libxcb-shape.so.0",
+        "glibc": "2.4"
+      },
+      {
+        "file": "libxcb-shm.so.0",
+        "glibc": "2.4"
+      },
+      {
+        "file": "libxcb-sync.so.1",
+        "glibc": "2.14"
+      },
+      {
+        "file": "libxcb-util.so.1",
+        "glibc": "2.8"
+      },
+      {
+        "file": "libxcb-xfixes.so.0",
+        "glibc": "2.4"
+      },
+      {
+        "file": "libxcb-xkb.so.1",
+        "glibc": "2.14"
+      },
+      {
+        "file": "libxkbcommon-x11.so.0",
+        "glibc": "2.4"
+      },
+      {
+        "file": "libxkbcommon.so.0",
+        "glibc": "2.33"
+      },
+      {
+        "file": "libz.so.1",
+        "glibc": "2.14"
+      },
+      {
+        "file": "libzstd.so.1",
+        "glibc": "2.14"
+      },
+      {
+        "file": "python3.10/lib-dynload/_bz2.cpython-310-x86_64-linux-gnu.so",
+        "glibc": "2.14"
+      },
+      {
+        "file": "python3.10/lib-dynload/_codecs_cn.cpython-310-x86_64-linux-gnu.so",
+        "glibc": "2.3.4"
+      },
+      {
+        "file": "python3.10/lib-dynload/_codecs_hk.cpython-310-x86_64-linux-gnu.so",
+        "glibc": "2.3.4"
+      },
+      {
+        "file": "python3.10/lib-dynload/_codecs_iso2022.cpython-310-x86_64-linux-gnu.so",
+        "glibc": "2.2.5"
+      },
+      {
+        "file": "python3.10/lib-dynload/_codecs_jp.cpython-310-x86_64-linux-gnu.so",
+        "glibc": "2.3.4"
+      },
+      {
+        "file": "python3.10/lib-dynload/_codecs_kr.cpython-310-x86_64-linux-gnu.so",
+        "glibc": "2.3.4"
+      },
+      {
+        "file": "python3.10/lib-dynload/_codecs_tw.cpython-310-x86_64-linux-gnu.so",
+        "glibc": "2.3.4"
+      },
+      {
+        "file": "python3.10/lib-dynload/_contextvars.cpython-310-x86_64-linux-gnu.so",
+        "glibc": null
+      },
+      {
+        "file": "python3.10/lib-dynload/_ctypes.cpython-310-x86_64-linux-gnu.so",
+        "glibc": "2.34"
+      },
+      {
+        "file": "python3.10/lib-dynload/_decimal.cpython-310-x86_64-linux-gnu.so",
+        "glibc": "2.14"
+      },
+      {
+        "file": "python3.10/lib-dynload/_hashlib.cpython-310-x86_64-linux-gnu.so",
+        "glibc": "2.4"
+      },
+      {
+        "file": "python3.10/lib-dynload/_json.cpython-310-x86_64-linux-gnu.so",
+        "glibc": null
+      },
+      {
+        "file": "python3.10/lib-dynload/_lzma.cpython-310-x86_64-linux-gnu.so",
+        "glibc": "2.14"
+      },
+      {
+        "file": "python3.10/lib-dynload/_multibytecodec.cpython-310-x86_64-linux-gnu.so",
+        "glibc": "2.14"
+      },
+      {
+        "file": "python3.10/lib-dynload/_opcode.cpython-310-x86_64-linux-gnu.so",
+        "glibc": null
+      },
+      {
+        "file": "python3.10/lib-dynload/resource.cpython-310-x86_64-linux-gnu.so",
+        "glibc": "2.13"
+      },
+      {
+        "file": "python3.10/lib-dynload/termios.cpython-310-x86_64-linux-gnu.so",
+        "glibc": "2.4"
+      },
+      {
+        "file": "shiboken6/Shiboken.abi3.so",
+        "glibc": "2.2.5"
+      },
+      {
+        "file": "shiboken6/libshiboken6.abi3.so.6.11",
+        "glibc": "2.14"
+      }
+    ]
+  },
+  "self_test": {
+    "qt_loaded": true,
+    "controls": 8,
+    "feedback": 8
+  },
+  "font": {
+    "font_id": 0,
+    "family": "Noto Sans CJK SC",
+    "chinese_glyphs": true
+  }
+}

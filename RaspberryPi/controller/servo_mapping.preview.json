@@ -1,0 +1,50 @@
+{
+  "S1": {
+    "source_channel": 1,
+    "old_zero": 77.99994280410529,
+    "direction": 1,
+    "scale": 1.0
+  },
+  "S2": {
+    "source_channel": 2,
+    "old_zero": 55.00010970820881,
+    "direction": 1,
+    "scale": 1.0
+  },
+  "S3": {
+    "source_channel": 3,
+    "old_zero": 103.99953774263133,
+    "direction": 1,
+    "scale": 1.0
+  },
+  "S4": {
+    "source_channel": 4,
+    "old_zero": 104.9996574180755,
+    "direction": 1,
+    "scale": 1.0
+  },
+  "S5": {
+    "source_channel": 5,
+    "old_zero": 108.9992638552356,
+    "direction": 1,
+    "scale": 1.0
+  },
+  "S6": {
+    "source_channel": 6,
+    "old_zero": 97.9993612826093,
+    "direction": 1,
+    "scale": 1.0
+  },
+  "S7": {
+    "source_channel": 7,
+    "old_zero": 89.99998321547923,
+    "direction": 1,
+    "scale": 1.0
+  },
+  "S8": {
+    "source_channel": 8,
+    "old_zero": 94.99986530311871,
+    "direction": 1,
+    "scale": 1.0
+  }
+}
